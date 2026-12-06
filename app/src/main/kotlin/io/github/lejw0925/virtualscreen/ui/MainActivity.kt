@@ -286,7 +286,7 @@ open class MainActivity : ComponentActivity() {
     val colorScheme = baseColorScheme
     val statusColors = if (useDarkTheme) DarkStatusColors else LightStatusColors
     val l = UiLanguage.EN
-    MaterialExpressiveTheme(colorScheme=colorScheme, motionScheme=MotionScheme.expressive()) {
+    MaterialExpressiveTheme(colorScheme=colorScheme, motionScheme=MotionScheme.standard()) {
         CompositionLocalProvider(LocalLanguage provides l, LocalStatusColors provides statusColors, LocalContentColor provides colorScheme.onSurface) {
             Box(Modifier.fillMaxSize()) {
                 content()

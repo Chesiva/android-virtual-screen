@@ -16,6 +16,10 @@ import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -49,6 +53,7 @@ internal fun McpHome(
     modifier: Modifier = Modifier,
     error: String? = null,
 ) {
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val status = when {
         changing && wanted -> "Starting"
         changing -> "Stopping"
@@ -68,36 +73,59 @@ internal fun McpHome(
                 onAccessibility = onAccessibility,
                 onSettings = onSettings,
             )
-            Column(
-                Modifier.fillMaxWidth().weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+            PrimaryTabRow(
+                selectedTabIndex = selectedTab,
+                containerColor = MaterialTheme.colorScheme.background,
             ) {
-                error?.let {
-                    Surface(
-                        Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    ) {
-                        Text(it, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text("Server") },
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text("Activity log") },
+                )
+            }
+            if (selectedTab == 0) {
+                Column(
+                    Modifier.fillMaxWidth().weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    error?.let {
+                        Surface(
+                            Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ) {
+                            Text(it, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
+                    McpServiceCard(
+                        running = server.running,
+                        changing = changing,
+                        status = status,
+                        address = address,
+                        onToggle = onToggle,
+                        onCopyAddress = onCopyAddress,
+                    )
+                    McpConnectionsCard(
+                        server = server,
+                        onConnect = onConnect,
+                        onCopy = onCopy,
+                    )
                 }
-                McpServiceCard(
-                    running = server.running,
-                    changing = changing,
-                    status = status,
-                    address = address,
-                    onToggle = onToggle,
-                    onCopyAddress = onCopyAddress,
-                )
-                McpConnectionsCard(
-                    server = server,
-                    onConnect = onConnect,
-                    onCopy = onCopy,
-                )
-                HomeActivityLogs(activityLog, onLogs, Modifier.fillMaxWidth().height(280.dp))
+            } else {
+                Box(
+                    Modifier.fillMaxWidth().weight(1f)
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                ) {
+                    HomeActivityLogs(activityLog, onLogs, Modifier.fillMaxSize())
+                }
             }
         }
     }
