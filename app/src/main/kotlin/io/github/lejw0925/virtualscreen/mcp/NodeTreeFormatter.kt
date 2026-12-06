@@ -7,6 +7,7 @@ import io.github.lejw0925.virtualscreen.backend.NodeSnapshot
 /** Formats one collected tree without changing the source used by selectors. */
 internal object NodeTreeFormatter {
     const val MAX_OUTPUT_NODES = 2000
+    const val COMPACT_MAX_OUTPUT_NODES = 300
     private val actionNames = linkedMapOf(
         AccessibilityNodeInfo.ACTION_CLICK to "click",
         AccessibilityNodeInfo.ACTION_LONG_CLICK to "long_click",
@@ -20,8 +21,9 @@ internal object NodeTreeFormatter {
         require(format == "compact" || format == "full")
         val compact = format == "compact"
         val matched = if (compact) snapshot.nodes.filter(::isUseful) else snapshot.nodes
-        val outputLimited = matched.size > MAX_OUTPUT_NODES
-        val included = if (outputLimited) matched.take(MAX_OUTPUT_NODES) else matched
+        val limit = if (compact) COMPACT_MAX_OUTPUT_NODES else MAX_OUTPUT_NODES
+        val outputLimited = matched.size > limit
+        val included = if (outputLimited) matched.take(limit) else matched
         val retainedIds = included.mapTo(HashSet()) { it.id }
         val nodesById = snapshot.nodes.associateBy { it.id }
         val labels = if (compact) deriveLabels(snapshot.nodes) else emptyMap()
@@ -44,12 +46,14 @@ internal object NodeTreeFormatter {
             "depth_limit" to snapshot.depthLimit,
             "child_limit" to snapshot.childLimit,
             "time_budget_ms" to snapshot.timeBudgetMs,
-            "output_limit" to MAX_OUTPUT_NODES,
+            "output_limit" to limit,
         )
     }
 
     private fun isUseful(node: NodeInfo): Boolean {
         if (!node.visible) return false
+        val b = node.bounds
+        if (b != null && (b.right <= b.left || b.bottom <= b.top)) return false
         val readable = safeText(node).any { !it.isNullOrBlank() }
         return readable || isInteractive(node) || node.focused || node.selected || supportedActions(node).isNotEmpty()
     }
