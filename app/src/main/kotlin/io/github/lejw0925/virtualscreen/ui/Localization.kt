@@ -6,16 +6,10 @@ import java.util.Locale
 enum class UiLanguage(val tag: String) { ZH_HANS("zh-Hans"), ZH_HANT("zh-Hant"), EN("en");
     fun text(hans: String,en: String,hant: String): String = when(this) { ZH_HANS -> hans; ZH_HANT -> hant; EN -> en }
 }
-val LocalLanguage = compositionLocalOf { uiLanguage() }
-fun uiLanguage(locale: Locale = Locale.getDefault()): UiLanguage = when(locale.language) {
-    "zh" -> if(locale.script.equals("Hant",true) || locale.country in setOf("TW","HK","MO")) UiLanguage.ZH_HANT else UiLanguage.ZH_HANS
-    else -> UiLanguage.EN
-}
+val LocalLanguage = compositionLocalOf { UiLanguage.EN }
+fun uiLanguage(locale: Locale = Locale.getDefault()): UiLanguage = UiLanguage.EN
 
-fun systemLanguage(context: android.content.Context): UiLanguage = uiLanguage(runCatching {
-    val locales=context.getSystemService(android.app.LocaleManager::class.java).systemLocales
-    if(locales.isEmpty) android.content.res.Resources.getSystem().configuration.locales[0] else locales[0]
-}.getOrElse { Locale.getDefault() })
+fun systemLanguage(context: android.content.Context): UiLanguage = UiLanguage.EN
 
 fun localizedError(l: UiLanguage,code: String): String = when(code) {
     "PURPOSE_REQUIRED" -> l.text("请使用手机系统语言填写操作目的。","Provide the operation purpose in the phone’s system language.","請使用手機系統語言填寫操作目的。")

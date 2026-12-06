@@ -285,8 +285,7 @@ open class MainActivity : ComponentActivity() {
     }
     val colorScheme = baseColorScheme
     val statusColors = if (useDarkTheme) DarkStatusColors else LightStatusColors
-    val locale=androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    val l=when(settings.language) { "zh-Hans" -> UiLanguage.ZH_HANS; "zh-Hant" -> UiLanguage.ZH_HANT; "en" -> UiLanguage.EN; else -> uiLanguage(locale) }
+    val l = UiLanguage.EN
     MaterialExpressiveTheme(colorScheme=colorScheme, motionScheme=MotionScheme.expressive()) {
         CompositionLocalProvider(LocalLanguage provides l, LocalStatusColors provides statusColors, LocalContentColor provides colorScheme.onSurface) {
             Box(Modifier.fillMaxSize()) {
@@ -612,19 +611,11 @@ private fun ButtonGroupScope.floatingAction(
     )
 }
 
-/** Matches ETA's quiet status dot and rotating arc during a device operation. */
+/** Simple status dot, or a compact progress indicator during a device operation. */
 @Composable private fun StatusIndicator(running: Boolean,accent: Color,modifier: Modifier = Modifier) {
     if(!running) {
         Canvas(modifier) { drawCircle(accent,radius=size.minDimension*.3f) }
         return
     }
-    val transition=rememberInfiniteTransition(label="operation indicator")
-    val rotation by transition.animateFloat(0f,360f,infiniteRepeatable(tween(1100,easing=LinearEasing)),label="indicator rotation")
-    val opacity by transition.animateFloat(.55f,1f,infiniteRepeatable(tween(900),RepeatMode.Reverse),label="indicator pulse")
-    Canvas(modifier.graphicsLayer { rotationZ=rotation }) {
-        val radius=size.minDimension/2
-        drawCircle(accent.copy(alpha=.18f),radius)
-        drawArc(Brush.sweepGradient(listOf(Color.Transparent,accent),center),0f,300f,false,style=Stroke(radius*.34f,cap=StrokeCap.Round))
-        drawCircle(accent.copy(alpha=opacity),radius*.26f)
-    }
+    CircularProgressIndicator(modifier = modifier, color = accent, strokeWidth = 2.dp)
 }

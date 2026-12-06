@@ -1,10 +1,8 @@
 package io.github.lejw0925.virtualscreen.ui
 
 import android.Manifest
-import android.app.LocaleManager
 import android.content.Intent
 import android.os.Bundle
-import android.os.LocaleList
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -453,10 +451,6 @@ private fun capabilityLabel(l: UiLanguage,c: CapabilityStatus)=when(c) {
     Section(l.text("外观","Appearance","外觀")) {
         val themes=listOf("MonetSystem","System","Light","Dark")
         WindowDropdownPreference(items=listOf(l.text("动态配色","Dynamic colors","動態配色"),l.text("跟随系统","System","跟隨系統"),l.text("浅色","Light","淺色"),l.text("深色","Dark","深色")),selectedIndex=themes.indexOf(settings.theme).coerceAtLeast(0),title=l.text("主题","Theme","主題"),onSelectedIndexChange={ i -> app.settings.update { it.copy(theme=themes[i]) } })
-    }
-    Section(l.text("语言","Language","語言")) {
-        val languages=listOf("system","zh-Hans","zh-Hant","en")
-        WindowDropdownPreference(items=listOf(l.text("跟随系统","System","跟隨系統"),"简体中文","繁體中文","English"),selectedIndex=languages.indexOf(settings.language).coerceAtLeast(0),title=l.text("界面语言","Interface language","介面語言"),onSelectedIndexChange={ i -> val code=languages[i]; app.settings.update { it.copy(language=code) }; app.getSystemService(LocaleManager::class.java).applicationLocales=LocaleList.forLanguageTags(if(code=="system") "" else code) })
     }
 }
 @Composable private fun BackgroundPreferences(app: VirtualScreenApplication,task: (suspend () -> Unit) -> Unit) {
